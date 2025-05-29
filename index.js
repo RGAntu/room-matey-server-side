@@ -36,11 +36,66 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/addRoomMates/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await addRoomMateCollection.findOne(query);
+      res.send(result);
+    });
+
+    app.get("/addRoomMates/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await addRoomMateCollection.findOne(query);
+      res.send(result);
+    });
+
     app.post("/addRoomMates", async (req, res) => {
       const addRoomMate = req.body;
       console.log(addRoomMate);
       const result = await addRoomMateCollection.insertOne(addRoomMate);
       res.send(result);
+    });
+
+    app.put("/addRoomMates/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updatedRoommate = req.body;
+      const updatedDoc = {
+        $set: updatedRoommate,
+      };
+      const result = await addRoomMateCollection.updateOne(
+        filter,
+        updatedDoc,
+        options
+      );
+      res.send(result);
+    });
+
+    app.patch("/addRoomMates/like/:id", async (req, res) => {
+      const id = req.params.id;
+
+      if (!ObjectId.isValid(id)) {
+        return res.status(400).send({ error: "Invalid ID format" });
+      }
+
+      const objectId = new ObjectId(id);
+      const post = await addRoomMateCollection.findOne({ _id: objectId });
+
+      if (!post) {
+        return res.status(404).send({ error: "Post not found" });
+      }
+
+      const currentLikes = typeof post.likes === "number" ? post.likes : 0;
+      const updatedLikes = currentLikes + 1;
+
+      const result = await addRoomMateCollection.updateOne(
+        { _id: objectId },
+        { $set: { likes: updatedLikes } }
+      );
+
+      res.send({ likes: updatedLikes, modifiedCount: result.modifiedCount });
     });
 
     app.delete("/addRoomMates/:id", async (req, res) => {
